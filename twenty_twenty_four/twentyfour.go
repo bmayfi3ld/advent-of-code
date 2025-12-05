@@ -3,11 +3,10 @@ package twentytwentyfour
 import (
 	"fmt"
 	"regexp"
-	"strings"
 
 	"github.com/bmayfi3ld/advent-of-code/pkg/cmd"
 	wrapper "github.com/bmayfi3ld/advent-of-code/pkg/timer"
-	"github.com/davecgh/go-spew/spew"
+	// "github.com/davecgh/go-spew/spew"
 )
 
 func init() {
@@ -64,15 +63,14 @@ func twentyfourOne(input string) error {
 
 	// spew.Dump(knownWires)
 
-	binaryThing := []bool{}
+	// binaryThing := []bool{}
 
-	for knownWire, value := range knownWires {
-		if !strings.HasPrefix(knownWire, "z") {
-			continue
-		}
+	// for knownWire, value := range knownWires {
+	// 	if !strings.HasPrefix(knownWire, "z") {
+	// 		continue
+	// 	}
 
-
-	}
+	// }
 
 	return nil
 }

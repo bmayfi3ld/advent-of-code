@@ -6,6 +6,7 @@ import (
 	"github.com/bmayfi3ld/advent-of-code/pkg/cmd"
 	"github.com/pkg/errors"
 
+	_ "github.com/bmayfi3ld/advent-of-code/twenty_twenty_five"
 	_ "github.com/bmayfi3ld/advent-of-code/twenty_twenty_four"
 )
 
