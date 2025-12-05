@@ -1,7 +1,7 @@
 package twentytwentyfive
 
 const (
-	ONE_ONE_TEST_INPUT = `
+	ONE_TEST_INPUT = `
 L68
 L30
 R48

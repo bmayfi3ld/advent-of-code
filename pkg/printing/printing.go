@@ -4,7 +4,7 @@ import "fmt"
 
 func PrintResult(got int, wanted *int) {
 	if wanted == nil {
-		fmt.Println("no answer supplied, skipping check")
+		fmt.Printf("got %d\n", got)
 
 		return
 	}

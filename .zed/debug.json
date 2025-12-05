@@ -1,0 +1,14 @@
+// Project-local debug tasks
+//
+// For more documentation on how to configure debug tasks,
+// see: https://zed.dev/docs/debugger
+[
+  {
+    "label": "Go My AoC",
+    "adapter": "Delve",
+    "program": "main.go",
+    "args": ["2025-1-2-test"],
+    "request": "launch",
+    "mode": "debug"
+  }
+]
