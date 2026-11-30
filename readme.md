@@ -1,15 +1,9 @@
 ## Advent of Code
 
-install mage
+My very slow and incomplete work on the Advent of Code challenge.
+
+So far no AI.
 
 ```
-brew install mage
-```
-
-run each target using mage
-
-eg:
-
-```
-mage -d twenty_twenty_four fivea
+  go run . 2025-1-2-test
 ```
