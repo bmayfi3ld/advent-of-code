@@ -1,0 +1,14 @@
+[[language]]
+name = "go"
+
+[language.debugger]
+name = "go"
+transport = "tcp"
+command = "dlv"
+args = ["dap"]
+port-arg = "-l 127.0.0.1:{}"
+
+[[language.debugger.templates]]
+name = "puzzle"
+request = "launch"
+args = { mode = "debug", program = ".", args = ["{0}"] }
