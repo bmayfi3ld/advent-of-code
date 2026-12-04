@@ -15,6 +15,10 @@ type Point struct {
 	Row int
 	Col int
 }
+type PointVector struct {
+	RowChange int
+	ColChange int
+}
 
 func init() {
 	cmd.RegisterCommand("2026-3-1-test", func() error {
@@ -84,12 +88,64 @@ func init() {
 	cmd.RegisterCommand("2026-3-1", func() error { return DayThree(true, THREE_INPUT, to.Ptr(320)) })
 
 	cmd.RegisterCommand("2026-3-2-test", func() error {
-		_ = DayThree(false, "rybryb", to.Ptr(32))
-		_ = DayThree(false, "vrvbvg", to.Ptr(33))
-		_ = DayThree(false, "groovyyoyo", to.Ptr(55))
-		return DayThree(false, "roybgbroygbvroygbv", to.Ptr(103))
+		_ = DayThree(false, `#...#
+.....
+.....
+.....
+#...#
+`, to.Ptr(1))
+		_ = DayThree(false, `.#...
+....#
+.....
+#....
+...#.
+`, to.Ptr(1))
+		_ = DayThree(false, `..#..
+.....
+#...#
+.....
+..#..
+`, to.Ptr(1))
+		_ = DayThree(false, `....#..
+.......
+#......
+.......
+......#
+.......
+..#....
+`, to.Ptr(1))
+		_ = DayThree(false, `#..#..#
+.......
+.......
+#..#..#
+.......
+.......
+#..#..#
+`, to.Ptr(6))
+		_ = DayThree(false, `..#....
+....#..
+.#....#
+...#...
+#....#.
+..#....
+....#..
+`, to.Ptr(6))
+		_ = DayThree(false, `#.###
+.##.#
+##.##
+.#.#.
+.##.#
+`, to.Ptr(5))
+		return DayThree(false, `#######
+#######
+#######
+#######
+#######
+#######
+#######
+`, to.Ptr(196))
 	})
-	cmd.RegisterCommand("2026-3-2", func() error { return DayThree(false, THREE_INPUT, to.Ptr(5977)) })
+	cmd.RegisterCommand("2026-3-2", func() error { return DayThree(false, THREE_INPUT, nil) })
 
 }
 
@@ -101,7 +157,7 @@ func DayThree(partOne bool, input string, answer *int) error {
 	total := 0
 	for r := 0; r <= len(treeMap); r++ {
 		for c := 0; c <= len(treeMap[0]); c++ {
-			total += FindSquaresFromTopLeft(treeMap, Point{Row: r, Col: c})
+			total += FindSquaresFromTopLeft(treeMap, Point{Row: r, Col: c}, partOne)
 		}
 	}
 
@@ -111,53 +167,82 @@ func DayThree(partOne bool, input string, answer *int) error {
 }
 
 // FindSquaresFromTopLeft how many squares this point is the top left of
-func FindSquaresFromTopLeft(gridIn Grid, topLeft Point) int {
+func FindSquaresFromTopLeft(gridIn Grid, topLeft Point, partOne bool) int {
 	// shoot a line out to the right and then check each if this is a tree
 	if !gridIn[topLeft.Row][topLeft.Col] {
 		return 0
 	}
 	total := 0
-	for i := topLeft.Col+1; i <= len(gridIn[0]); i++ {
+	for i := topLeft.Col + 1; i <= len(gridIn[0]); i++ {
 		if gridIn[topLeft.Row][i] {
-			total += findSquaresFromTopRight(gridIn, topLeft, Point{Row: topLeft.Row, Col: i})
+			topRight := Point{Row: topLeft.Row, Col: i}
+			vecs := getVectors(topLeft, topRight)
+			points := getPoints(topLeft, vecs)
+			if pointsValid(points, gridIn) {
+				total++
+			}
 		}
 	}
 	// if part2 the squares may not be aligned with the grid need to check all remaining spots
-	return total
-}
-
-// shoot a line down and check each
-func findSquaresFromTopRight(gridIn Grid, topLeft, topRight Point) int {
-	// shoot a line down and then check each, we know this is a tree
-	total := 0
-	for i := topRight.Row+1; i <= len(gridIn); i++ {
-		if gridIn[i][topRight.Col] {
-			total += isSquare(topLeft, topRight, Point{Row: i, Col: topRight.Col}, gridIn)
+	if !partOne {
+		for r := topLeft.Row + 1; r <= len(gridIn); r++ {
+			for c := 0; c <= len(gridIn[0]); c++ {
+				if gridIn[r][c] {
+					topRight := Point{Row: r, Col: c}
+					vecs := getVectors(topLeft, topRight)
+					points := getPoints(topLeft, vecs)
+					if pointsValid(points, gridIn) {
+						total++
+					}
+				}
+			}
 		}
 	}
 	return total
 }
 
-
-func isSquare(topLeft, topRight, bottomRight Point, gridIn Grid) int {
-	if isRectangle(topLeft, bottomRight, gridIn) != 1 {
-		return 0
+func getVectors(topLeft, topRight Point) []PointVector {
+	rowChange := topRight.Row - topLeft.Row
+	colChange := topRight.Col - topLeft.Col
+	// the first point to the second
+	vecs := []PointVector{{RowChange: rowChange, ColChange: colChange},
+		// second to the third
+		{RowChange: colChange, ColChange: -rowChange},
+		{RowChange: -rowChange, ColChange: -colChange},
 	}
-	bottomLeft:= Point{Row: bottomRight.Row, Col: topLeft.Col}
 
-	// top len equal to side len
-	squared := topRight.Col - topLeft.Col == bottomLeft.Row - topLeft.Row
-	if squared {
-		return 1
-	}
-	return 0
+	return vecs
 }
-// isSquare, check the last point
-func isRectangle(topLeft, bottomRight Point, gridIn Grid) int {
-	if gridIn[bottomRight.Row][topLeft.Col] {
-		return 1
+
+func getPoints(topLeft Point, vectors []PointVector) []Point {
+	secondPoint := Point{Row: topLeft.Row + vectors[0].RowChange, Col: topLeft.Col + vectors[0].ColChange}
+	thirdPoint := Point{Row: secondPoint.Row + vectors[1].RowChange, Col: secondPoint.Col + vectors[1].ColChange}
+	fourthPoint := Point{Row: thirdPoint.Row + vectors[2].RowChange, Col: thirdPoint.Col + vectors[2].ColChange}
+
+	points := []Point{
+		topLeft, secondPoint, thirdPoint, fourthPoint,
 	}
-	return 0
+
+	return points
+}
+
+func pointsValid(points []Point, gridIn Grid) bool {
+	// no out of bounds, fourth point can't be higher than first, all with threes
+	for _, point := range points {
+		if point.Col < 0 ||
+			point.Col > len(gridIn[0]) ||
+			point.Row < 0 ||
+			point.Col > len(gridIn) ||
+			!gridIn[point.Row][point.Col] {
+			return false
+		}
+	}
+
+	if points[3].Row <= points[0].Row {
+		return false
+	}
+
+	return true
 }
 
 func getTreeMap(rawGridIn string) Grid {
