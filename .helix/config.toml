@@ -1,0 +1,2 @@
+[keys.normal.space.m]
+t = [":write", ''':sh set -- "%{buffer_name}"; file=$1; test_name=$(awk -F'[ (]+' '/^func / {name=$2} NR==%{cursor_line} {if (name ~ /^Test([^a-z]|$)/) print name; exit} /^}/ {name=""}' "$file"); if [ -n "$test_name" ]; then cd "$(dirname "$file")" || exit; go test -v -run "^${test_name}$" 2>&1 || :; else echo 'Place the cursor inside a Go test'; fi''']
